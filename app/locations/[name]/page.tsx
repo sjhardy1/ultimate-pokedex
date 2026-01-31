@@ -138,7 +138,7 @@ async function LocationAreaSection({ areaName }: {areaName: string }) {
                 <div className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
                         {Array.from(entry.versions.entries()).map(([vname, methodsMap]: any) => (
                     <div key={vname} className="mb-2">
-                      <p className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">{vname.replace("-", " ")}</p>
+                      <p className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">{(vname.charAt(0).toUpperCase() + vname.slice(1)).replace("-", " ")}</p>
                       <ul className="ml-2 text-xs space-y-1">
                         {Array.from(methodsMap.entries()).map(([method, totalChance]: any) => (
                           <li key={method}>

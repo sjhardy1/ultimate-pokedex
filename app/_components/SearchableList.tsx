@@ -17,6 +17,11 @@ interface SearchableListProps<T extends ListItem> {
   searchPlaceholder?: string;
 }
 
+const getDisplayName = (name: string): string => {
+  // Capitalize Roman numerals in generation names for display
+  return name.replace(/generation ([ivx]+)/i, (match, numerals) => `Generation ${numerals.toUpperCase()}`);
+};
+
 const ListItemCard = memo(function ListItemCard<T extends ListItem>({
   item,
   baseHref,
@@ -56,7 +61,7 @@ const ListItemCard = memo(function ListItemCard<T extends ListItem>({
           </div>
         ) : null}
 
-        <h3 className="font-semibold capitalize">{item.name.replace("-", " ")}</h3>
+        <h3 className="font-semibold capitalize">{getDisplayName(item.name.replace("-", " "))}</h3>
         {item.id && <p className="text-xs opacity-80">#{item.id}</p>}
 
         {types.length > 0 && (

@@ -3,6 +3,10 @@ import BackButton from "@/app/_components/BackButton";
 import Link from "next/link";
 import SearchableList from "@/app/_components/SearchableList";
 
+const capitalizeRomanNumerals = (str: string): string => {
+  return str.replace(/generation-([ivx]+)/i, (match, numerals) => `Generation ${numerals.toUpperCase()}`);
+};
+
 interface Props {
   params: Promise<{ name: string }>;
 }
@@ -53,7 +57,7 @@ export default async function GenerationDetailPage({ params }: Props) {
 
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 capitalize mb-2">
-          {generation.name.replace("-", " ")}
+          {capitalizeRomanNumerals(generation.name)}
         </h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Region: <span className="font-semibold capitalize">{generation.main_region.name.replace("-", " ")}</span>
