@@ -11,7 +11,7 @@ interface Props {
 
 export async function generateStaticParams() {
   // Generate static pages for the first 100 Pokémon using the paginated fetch
-  const { items } = await fetchPokemonList(100, 0);
+  const { items } = await fetchPokemonList();
   return items.slice(0, 100).map((pokemon) => ({ name: pokemon.name }));
 }
 

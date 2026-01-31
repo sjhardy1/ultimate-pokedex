@@ -1,4 +1,4 @@
-import { fetchMoveDetail, fetchMoveList, fetchPokemonList, fetchPokemonDetail } from "@/utils/pokeapi";
+import { fetchMoveDetail, fetchMoveList } from "@/utils/pokeapi";
 import BackButton from "@/_components/BackButton";
 import TypeBadge from "@/_components/TypeBadge";
 import Link from "next/link";
@@ -135,24 +135,14 @@ export default async function MoveDetailPage({ params }: Props) {
 }
 
 async function PokemonWhoLearnMove({ moveName }: { moveName: string }) {
-  const { items: pokemonList } = await fetchPokemonList();
-  const pokemonWithMove: string[] = [];
-
-  // Batch fetch Pokemon details
-  const detailPromises = pokemonList.slice(0, 500).map((p) => fetchPokemonDetail(p.id));
-  const pokemonDetails = await Promise.all(detailPromises);
-
-  pokemonDetails.forEach((pokemon) => {
-    if (pokemon && pokemon.moves.some((m) => m.move.name === moveName)) {
-      pokemonWithMove.push(pokemon.name);
-    }
-  });
+  const move = await fetchMoveDetail(moveName);
+  const pokemonWithMove: string[] = move?.learned_by_pokemon?.map((p) => p.name) || [];
 
   if (pokemonWithMove.length === 0) {
     return (
       <div className="bg-white dark:bg-zinc-900 rounded-lg p-6 shadow">
         <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50 mb-4">Pokémon that learn this move</h3>
-        <p className="text-zinc-600 dark:text-zinc-400">No Pokémon found that can learn this move (in the first 500)</p>
+        <p className="text-zinc-600 dark:text-zinc-400">No Pokémon found that can learn this move</p>
       </div>
     );
   }
