@@ -5,6 +5,8 @@ const API_BASE = "https://pokeapi.co/api/v2";
 export type Pokemon = {
   id: number;
   name: string;
+  /** URL to fetch location area encounters for this Pokémon (e.g. https://pokeapi.co/api/v2/pokemon/25/encounters) */
+  location_area_encounters?: string;
   sprites: {
     front_default: string | null;
     front_shiny: string | null;
@@ -275,21 +277,53 @@ export async function fetchGenerationDetail(nameOrId: string | number): Promise<
 
 // ============ HELPER FUNCTIONS ============
 
+/** Encounter entry from GET /pokemon/{id}/encounters */
+type LocationAreaEncounter = {
+  location_area: { name: string; url: string };
+  version_details: unknown[];
+};
 
 /**
- * Fetch Pokemon found in a specific location area
+ * Fetch locations where a given Pokémon can be encountered.
+ * Uses the Pokémon's location_area_encounters URL: one request for encounter list,
+ * then one request per unique location-area to read the "location" property, then dedupes by location.
  */
-export async function fetchPokemonByLocationArea(areaId: string | number): Promise<Array<{ name: string; methods: string[] }>> {
+export async function fetchLocationByPokemon(encountersUrl: string): Promise<{
+  items: Array<{ name: string; url?: string; region?: { name: string } }>;
+  count: number;
+}> {
   try {
-    const area = await fetchLocationAreaDetail(areaId);
-    if (!area) return [];
+    const response = await fetch(encountersUrl, {
+      next: { revalidate: 21600 },
+    });
+    if (!response.ok) return { items: [], count: 0 };
 
-    return area.pokemon_encounters.map((encounter) => ({
-      name: encounter.pokemon.name,
-      methods: encounter.version_details.flatMap((v) => v.encounter_details.map((e) => e.method.name)),
-    }));
+    const encounters: LocationAreaEncounter[] = await response.json();
+    if (!Array.isArray(encounters) || encounters.length === 0) return { items: [], count: 0 };
+
+    const uniqueAreaUrls = [...new Set(encounters.map((e) => e.location_area?.url).filter(Boolean))] as string[];
+
+    const areaDetails = await Promise.all(
+      uniqueAreaUrls.map((url) =>
+        fetch(url, { next: { revalidate: 21600 } })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      )
+    );
+
+    const seen = new Set<string>();
+    const locations: Array<{ name: string; url?: string; region?: { name: string } }> = [];
+
+    for (const area of areaDetails) {
+      const loc = area?.location;
+      if (!loc?.name || seen.has(loc.name)) continue;
+      seen.add(loc.name);
+      locations.push({ name: loc.name, url: loc.url });
+    }
+
+    return { items: locations, count: locations.length };
   } catch (error) {
-    console.error("Error fetching Pokemon by location area:", error);
-    return [];
+    console.error("Error fetching Locations by Pokemon:", error);
+    return { items: [], count: 0 };
   }
 }

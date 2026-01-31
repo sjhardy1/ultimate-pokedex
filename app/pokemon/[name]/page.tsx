@@ -1,10 +1,10 @@
-import { fetchPokemonDetail, fetchPokemonList } from "@/utils/pokeapi";
+import { fetchLocationByPokemon, fetchPokemonDetail, fetchPokemonList } from "@/utils/pokeapi";
 import BackButton from "@/app/_components/BackButton";
 import TypeBadge from "@/app/_components/TypeBadge";
 import StatDisplay from "@/app/_components/StatDisplay";
 import SpriteViewer from "@/app/_components/SpriteViewer";
-import Link from "next/link";
 import PokemonMoveSearch from "@/app/_components/PokemonMoveSearch";
+import PokemonLocationSearch from "@/app/_components/PokemonLocationSearch";
 
 interface Props {
   params: Promise<{ name: string }>;
@@ -57,6 +57,8 @@ export default async function PokemonDetailPage({ params }: Props) {
   };
 
   const { normalSprite, shinySprite } = getSprites();
+  const encountersUrl = pokemon.location_area_encounters ?? "";
+  const { items: locationItems } = await fetchLocationByPokemon(encountersUrl);
 
   return (
     <div>
@@ -139,7 +141,17 @@ export default async function PokemonDetailPage({ params }: Props) {
           )}
         </div>
       </div>
-
+      {/* Locations */}
+      <div className="bg-white dark:bg-zinc-900 rounded-lg p-6 shadow mb-8">
+        <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50 mb-4">
+          Locations ({locationItems.length})
+        </h3>
+        {locationItems.length > 0 ? (
+          <PokemonLocationSearch locations={locationItems} />
+        ) : (
+          <p className="text-zinc-600 dark:text-zinc-400">No encounters found.</p>
+        )}
+      </div>
       {/* Moves */}
       {pokemon.moves.length > 0 && (
         <div className="bg-white dark:bg-zinc-900 rounded-lg p-6 shadow mb-8">
