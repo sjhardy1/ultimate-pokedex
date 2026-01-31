@@ -1,5 +1,5 @@
 import { fetchLocationDetail, fetchLocationAreaDetail, fetchLocationList, fetchPokemonDetail } from "@/utils/pokeapi";
-import BackButton from "@/_components/BackButton";
+import BackButton from "@/app/_components/BackButton";
 import Link from "next/link";
 
 interface Props {
@@ -65,8 +65,7 @@ export default async function LocationDetailPage({ params }: Props) {
         {location.areas && location.areas.length > 0 ? (
           location.areas.map((area) => (
             <LocationAreaSection
-              key={area.id}
-              areaId={area.id}
+              key={area.name}
               areaName={area.name}
             />
           ))
@@ -80,9 +79,8 @@ export default async function LocationDetailPage({ params }: Props) {
   );
 }
 
-async function LocationAreaSection({ areaId, areaName }: { areaId: number; areaName: string }) {
-  const area = await fetchLocationAreaDetail(areaId);
-
+async function LocationAreaSection({ areaName }: {areaName: string }) {
+  const area = await fetchLocationAreaDetail(areaName);
   if (!area || !area.pokemon_encounters || area.pokemon_encounters.length === 0) {
     return (
       <div className="bg-white dark:bg-zinc-900 rounded-lg p-6 shadow">
@@ -99,42 +97,62 @@ async function LocationAreaSection({ areaId, areaName }: { areaId: number; areaN
       <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50 capitalize mb-4">
         {areaName.replace("-", " ")}
       </h3>
-
       <div className="space-y-3">
-        {area.pokemon_encounters.map((encounter) => (
-          <div key={encounter.pokemon.name} className="border-l-4 border-blue-500 pl-4 py-2">
-            <Link
-              href={`/pokemon/${encodeURIComponent(encounter.pokemon.name)}`}
-              className="font-semibold text-blue-600 dark:text-blue-400 hover:underline capitalize"
-            >
-              {encounter.pokemon.name.replace("-", " ")}
-            </Link>
+        {/* Aggregate encounters by pokemon name, grouped by version, summing chance percentages per version */}
+        {(() => {
+          const map = new Map();
+          for (const encounter of area.pokemon_encounters) {
+            const pname = encounter.pokemon.name;
+            if (!map.has(pname)) {
+              map.set(pname, { pokemon: encounter.pokemon, versions: new Map() });
+            }
+            const entry = map.get(pname);
+            if (encounter.version_details) {
+              for (const v of encounter.version_details) {
+                const vname = v.version?.name || "unknown";
+                if (!entry.versions.has(vname)) {
+                  entry.versions.set(vname, new Map());
+                }
+                const methodsMap = entry.versions.get(vname);
+                if (v.encounter_details) {
+                  for (const det of v.encounter_details) {
+                    const method = det.method?.name || "unknown";
+                    const chance = Number(det.chance) || 0;
+                    methodsMap.set(method, (methodsMap.get(method) || 0) + chance);
+                  }
+                }
+              }
+            }
+          }
 
-            {encounter.version_details && encounter.version_details.length > 0 && (
-              <div className="mt-2 space-y-1 text-sm">
-                {encounter.version_details.slice(0, 3).map((versionDetail, idx) => (
-                  <div key={idx} className="text-zinc-600 dark:text-zinc-400">
-                    <p className="capitalize">{versionDetail.version.name.replace("-", " ")}:</p>
-                    {versionDetail.encounter_details && versionDetail.encounter_details.length > 0 && (
-                      <ul className="ml-2 text-xs">
-                        {versionDetail.encounter_details.map((detail, dIdx) => (
-                          <li key={dIdx}>
-                            {detail.method.name.replace("-", " ")} ({detail.chance}% chance)
+          return Array.from(map.values()).map((entry: any) => (
+            <div key={entry.pokemon.name} className="border-l-4 border-blue-500 pl-4 py-2">
+              <Link
+                href={`/pokemon/${encodeURIComponent(entry.pokemon.name)}`}
+                className="inline-flex items-center px-3 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-blue-600 dark:text-blue-300 hover:bg-gray-50 dark:hover:bg-zinc-800 font-semibold text-sm capitalize"
+              >
+                {entry.pokemon.name.replace("-", " ")}
+              </Link>
+
+              {entry.versions && entry.versions.size > 0 && (
+                <div className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                        {Array.from(entry.versions.entries()).map(([vname, methodsMap]: any) => (
+                    <div key={vname} className="mb-2">
+                      <p className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">{vname.replace("-", " ")}</p>
+                      <ul className="ml-2 text-xs space-y-1">
+                        {Array.from(methodsMap.entries()).map(([method, totalChance]: any) => (
+                          <li key={method}>
+                            {method.replace(/-/g, " ").replace(/(^|\s)\S/g, (t: string) => t.toUpperCase())} ({Math.round(totalChance)}% chance)
                           </li>
                         ))}
                       </ul>
-                    )}
-                  </div>
-                ))}
-                {encounter.version_details.length > 3 && (
-                  <p className="text-xs text-zinc-500 dark:text-zinc-500">
-                    +{encounter.version_details.length - 3} more versions
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ));
+        })()}
       </div>
     </div>
   );

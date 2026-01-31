@@ -1,5 +1,5 @@
 import { fetchPokemonList } from "@/utils/pokeapi";
-import SearchableList from "@/_components/SearchableList";
+import SearchableList from "@/app/_components/SearchableList";
 
 export const metadata = {
   title: "Pokémon - Ultra Pokémon Database",

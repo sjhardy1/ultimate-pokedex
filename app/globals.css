@@ -1,8 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;700&display=swap');
 @import "tailwindcss";
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --primary: #b91c1c; /* red */
+  --primary-contrast: #ffffff;
 }
 
 @theme inline {
@@ -14,13 +17,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #080808;
+    --foreground: #f7f7f7;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Roboto Slab', Georgia, serif;
 }
+
+/* Text shadow for headings */
+h1, h2, h3, h4, .title-shadow {
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* Buttons and clickable cards */
+.clickable-hover { transition: transform 160ms ease, box-shadow 160ms ease; }
+.clickable-hover:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }

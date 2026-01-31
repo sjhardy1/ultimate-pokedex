@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import TabNavigation from "@/_components/TabNavigation";
+import Image from "next/image";
+import TabNavigation from "@/app/_components/TabNavigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,13 +31,26 @@ export default function RootLayout({
       >
         <div className="min-h-screen bg-zinc-50 dark:bg-black">
           {/* Large header */}
-          <header className="w-full h-72 sm:h-96 flex items-center justify-center bg-zinc-200 dark:bg-zinc-900 relative">
-            <div className="absolute inset-0 bg-[url('/header-placeholder.jpg')] bg-cover bg-center opacity-0" />
-            <div className="z-10 text-center px-6">
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-black dark:text-zinc-50">
-                Ultra Pokémon Database
-              </h1>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">Your ultimate Pokémon game companion</p>
+          <header className="w-full h-56 sm:h-72 md:h-80 lg:h-96 flex items-center justify-center bg-zinc-200 dark:bg-zinc-900 relative">
+            <div className="absolute inset-0">
+              <Image
+                src="/images/reshiram-zekrom.jpg"
+                alt=""
+                fill
+                sizes="100vw"
+                priority
+                className="object-contain md:object-cover"
+              />
+            </div>
+
+            <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/30 dark:from-black/20 dark:to-black/50 z-10" aria-hidden="true" />
+            <div className="z-20 text-center px-6">
+              <div className="inline-block bg-black/55 backdrop-blur-lg border border-white/20 px-6 py-3 rounded-lg">
+                <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                  ULTRA POKÉMON DATABASE
+                </h1>
+                <p className="mt-1 text-sm text-white/90">Your ultimate Pokémon game companion</p>
+              </div>
             </div>
           </header>
 

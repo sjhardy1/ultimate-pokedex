@@ -1,5 +1,5 @@
 import { fetchGenerationList } from "@/utils/pokeapi";
-import SearchableList from "@/_components/SearchableList";
+import SearchableList from "@/app/_components/SearchableList";
 
 export const metadata = {
   title: "Generations - Ultra Pokémon Database",

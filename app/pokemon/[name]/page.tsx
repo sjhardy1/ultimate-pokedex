@@ -1,9 +1,10 @@
 import { fetchPokemonDetail, fetchPokemonList } from "@/utils/pokeapi";
-import BackButton from "@/_components/BackButton";
-import TypeBadge from "@/_components/TypeBadge";
-import StatDisplay from "@/_components/StatDisplay";
-import SpriteViewer from "@/_components/SpriteViewer";
+import BackButton from "@/app/_components/BackButton";
+import TypeBadge from "@/app/_components/TypeBadge";
+import StatDisplay from "@/app/_components/StatDisplay";
+import SpriteViewer from "@/app/_components/SpriteViewer";
 import Link from "next/link";
+import PokemonMoveSearch from "@/app/_components/PokemonMoveSearch";
 
 interface Props {
   params: Promise<{ name: string }>;
@@ -12,7 +13,7 @@ interface Props {
 export async function generateStaticParams() {
   // Generate static pages for the first 100 Pokémon using the paginated fetch
   const { items } = await fetchPokemonList();
-  return items.slice(0, 100).map((pokemon) => ({ name: pokemon.name }));
+  return items.map((pokemon) => ({ name: pokemon.name }));
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -68,6 +69,7 @@ export default async function PokemonDetailPage({ params }: Props) {
             normalSprite={normalSprite}
             shinySprite={shinySprite}
             pokemonName={pokemon.name}
+            types={pokemon.types.map((t) => t.type.name)}
           />
 
           <div className="mt-6 space-y-4">
@@ -144,22 +146,7 @@ export default async function PokemonDetailPage({ params }: Props) {
           <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50 mb-4">
             Moves ({pokemon.moves.length})
           </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-96 overflow-y-auto">
-            {pokemon.moves.slice(0, 100).map((move) => (
-              <Link
-                key={move.move.name}
-                href={`/moves/${encodeURIComponent(move.move.name)}`}
-                className="px-3 py-2 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm text-zinc-900 dark:text-zinc-50 capitalize transition-colors text-center"
-              >
-                {move.move.name.replace("-", " ")}
-              </Link>
-            ))}
-          </div>
-          {pokemon.moves.length > 100 && (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
-              Showing 100 of {pokemon.moves.length} moves
-            </p>
-          )}
+          <PokemonMoveSearch moves={pokemon.moves} />
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { fetchMoveDetail, fetchMoveList } from "@/utils/pokeapi";
-import BackButton from "@/_components/BackButton";
-import TypeBadge from "@/_components/TypeBadge";
+import BackButton from "@/app/_components/BackButton";
+import TypeBadge from "@/app/_components/TypeBadge";
+import MovePokemonList from "@/app/_components/MovePokemonList";
 import Link from "next/link";
 
 interface Props {
@@ -53,15 +54,20 @@ export default async function MoveDetailPage({ params }: Props) {
     return englishEntry?.effect || "No description available";
   };
 
-  const getFlavorText = () => {
-    const unique = new Map<string, string>();
-    move.flavor_text_entries?.forEach((entry) => {
-      const version = entry.version_group.name;
-      if (!unique.has(version)) {
-        unique.set(version, entry.flavor_text.replace(/\f/g, " ").trim());
-      }
-    });
-    return Array.from(unique.entries()).slice(0, 5);
+  const getFlavorText = (): Array<[string, string]> => {
+    const map = new Map<string, string[]>();
+
+    move.flavor_text_entries
+      ?.filter((e) => e.language?.name === "en")
+      .forEach((entry) => {
+        const text = entry.flavor_text.replace(/\f/g, " ").replace(/\s+/g, " ").trim();
+        const version = entry.version_group?.name || "unknown";
+
+        if (!map.has(text)) map.set(text, []);
+        map.get(text)!.push(version);
+      });
+
+    return Array.from(map.entries()).map(([text, versions]) => [versions.join(", "), text]);
   };
 
   return (
@@ -116,9 +122,13 @@ export default async function MoveDetailPage({ params }: Props) {
               <div className="space-y-2">
                 {getFlavorText().map(([version, text]) => (
                   <div key={version} className="text-sm">
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 capitalize font-medium">
-                      {version.replace("-", " ")}
-                    </p>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {version.split(", ").map((v) => (
+                        <span key={v} className="inline-block px-2 py-1 rounded border bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-medium">
+                          {v.replace(/-/g, " ").split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")}
+                        </span>
+                      ))}
+                    </div>
                     <p className="text-zinc-700 dark:text-zinc-300">{text}</p>
                   </div>
                 ))}
@@ -129,40 +139,8 @@ export default async function MoveDetailPage({ params }: Props) {
       </div>
 
       {/* Pokémon that can learn this move */}
-      <PokemonWhoLearnMove moveName={move.name} />
+      <MovePokemonList items={move.learned_by_pokemon || []} />
     </div>
   );
 }
-
-async function PokemonWhoLearnMove({ moveName }: { moveName: string }) {
-  const move = await fetchMoveDetail(moveName);
-  const pokemonWithMove: string[] = move?.learned_by_pokemon?.map((p) => p.name) || [];
-
-  if (pokemonWithMove.length === 0) {
-    return (
-      <div className="bg-white dark:bg-zinc-900 rounded-lg p-6 shadow">
-        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50 mb-4">Pokémon that learn this move</h3>
-        <p className="text-zinc-600 dark:text-zinc-400">No Pokémon found that can learn this move</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="bg-white dark:bg-zinc-900 rounded-lg p-6 shadow">
-      <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50 mb-4">
-        Pokémon that learn this move ({pokemonWithMove.length})
-      </h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-        {pokemonWithMove.map((name) => (
-          <Link
-            key={name}
-            href={`/pokemon/${encodeURIComponent(name)}`}
-            className="px-3 py-2 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-sm text-zinc-900 dark:text-zinc-50 capitalize transition-colors text-center"
-          >
-            {name.replace("-", " ")}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
+// Pokémon list is rendered via a client component (MovePokemonList)

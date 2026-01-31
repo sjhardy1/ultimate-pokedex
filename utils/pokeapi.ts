@@ -2,7 +2,7 @@ const API_BASE = "https://pokeapi.co/api/v2";
 
 // ============ TYPE DEFINITIONS ============
 
-export interface Pokemon {
+export type Pokemon = {
   id: number;
   name: string;
   sprites: {
@@ -33,14 +33,14 @@ export interface Pokemon {
   }>;
   height: number;
   weight: number;
-}
+};
 
-export interface ListItem {
+export type ListItem = {
   name: string;
   url: string;
-}
+};
 
-export interface Location {
+export type Location = {
   id: number;
   name: string;
   region: {
@@ -50,9 +50,9 @@ export interface Location {
     name: string;
     id: number;
   }>;
-}
+};
 
-export interface LocationArea {
+export type LocationArea = {
   id: number;
   name: string;
   pokemon_encounters: Array<{
@@ -65,9 +65,9 @@ export interface LocationArea {
       }>;
     }>;
   }>;
-}
+};
 
-export interface Move {
+export type Move = {
   id: number;
   name: string;
   type: {
@@ -83,14 +83,15 @@ export interface Move {
   flavor_text_entries: Array<{
     flavor_text: string;
     version_group: { name: string };
+    language: { name: string }
   }>;
   learned_by_pokemon: Array<{
     name: string;
     url: string;
   }>;
-}
+};
 
-export interface Generation {
+export type Generation = {
   id: number;
   name: string;
   main_region: {
@@ -99,7 +100,7 @@ export interface Generation {
   pokemon_species: Array<{
     name: string;
   }>;
-}
+};
 
 // ============ POKEMON FUNCTIONS ============
 
@@ -184,7 +185,6 @@ export async function fetchLocationAreaDetail(areaId: string | number): Promise<
     const response = await fetch(`${API_BASE}/location-area/${areaId}`, {
       next: { revalidate: 21600 },
     });
-
     if (!response.ok) return null;
 
     const data = await response.json();
@@ -275,31 +275,6 @@ export async function fetchGenerationDetail(nameOrId: string | number): Promise<
 
 // ============ HELPER FUNCTIONS ============
 
-/**
- * Fetch Pokemon that can learn a specific move
- */
-export async function fetchPokemonByMove(moveNameOrId: string | number): Promise<ListItem[]> {
-  try {
-    const move = await fetchMoveDetail(moveNameOrId);
-    if (!move) return [];
-
-    // Fetch Pokemon that learn this move
-    const { items: pokemonList } = await fetchPokemonList();
-    const result: ListItem[] = [];
-
-    for (const pokemonItem of pokemonList) {
-      const pokemon = await fetchPokemonDetail(pokemonItem.name);
-      if (pokemon?.moves.some((m) => m.move.name === move.name)) {
-        result.push(pokemonItem);
-      }
-    }
-
-    return result;
-  } catch (error) {
-    console.error("Error fetching Pokemon by move:", error);
-    return [];
-  }
-}
 
 /**
  * Fetch Pokemon found in a specific location area

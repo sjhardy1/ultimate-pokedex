@@ -1,6 +1,7 @@
 import { fetchGenerationDetail, fetchGenerationList, fetchPokemonList } from "@/utils/pokeapi";
-import BackButton from "@/_components/BackButton";
+import BackButton from "@/app/_components/BackButton";
 import Link from "next/link";
+import SearchableList from "@/app/_components/SearchableList";
 
 interface Props {
   params: Promise<{ name: string }>;
@@ -66,20 +67,12 @@ export default async function GenerationDetailPage({ params }: Props) {
             Pokémon ({generation.pokemon_species.length})
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-            {generation.pokemon_species.map((species) => (
-              <Link
-                key={species.name}
-                href={`/pokemon/${encodeURIComponent(species.name)}`}
-                className="p-3 rounded-lg bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900 dark:to-purple-900 hover:shadow-lg transition-all border border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500"
-              >
-                <div className="text-center">
-                  <h3 className="font-semibold text-zinc-900 dark:text-zinc-50 capitalize text-sm">
-                    {species.name.replace("-", " ")}
-                  </h3>
-                </div>
-              </Link>
-            ))}
+          <div>
+            <SearchableList
+              items={generation.pokemon_species.map((s) => ({ name: s.name }))}
+              baseHref="/pokemon"
+              searchPlaceholder="Search Pokémon..."
+            />
           </div>
         </div>
       )}
